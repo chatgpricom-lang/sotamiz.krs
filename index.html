@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -5,40 +6,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SOTAMIZ.KRS</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#111;color:white;font-family:Arial}
-header{text-align:center;padding:25px;background:#080808;border-bottom:2px solid gold}
+header{text-align:center;padding:28px 15px;background:#080808;border-bottom:2px solid gold}
 h1,h2{color:gold}
-main{padding:20px}
-input{width:90%;padding:14px;border-radius:10px}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.product{background:#222;padding:15px;border-radius:12px}
-button{background:gold;border:0;padding:12px;width:100%;border-radius:8px}
+main{padding:20px;max-width:900px;margin:auto}
+input{width:100%;padding:14px;border-radius:10px;border:0}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.product{background:#222;padding:18px;border-radius:12px}
+.product h3{color:white}
 .price{color:gold}
+button{background:gold;border:0;padding:13px;width:100%;border-radius:8px;font-weight:bold;font-size:15px}
+button:active{transform:scale(.98)}
+footer{text-align:center;color:#aaa;padding:25px}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SOTAMIZ.KRS</h1>
-<p>Eng yaxshi mahsulotlar bir joyda</p>
+<p>Eng yaxshi telefon aksessuarlari bir joyda</p>
 </header>
+
 <main>
 <h2>Mahsulotlar</h2>
 <input id="search" placeholder="Mahsulot qidirish..." oninput="searchProducts()">
-<div class="products" id="products">
+
+<div class="products">
+
 <div class="product">
-<h3>Telefon</h3>
+<h3>Zaryadchik</h3>
 <p class="price">Narxi kelishiladi</p>
-<button onclick="order('Telefon')">Buyurtma</button>
+<button onclick="order('Zaryadchik')">Buyurtma</button>
 </div>
+
 <div class="product">
-<h3>Kiyim</h3>
+<h3>Quloqchin</h3>
 <p class="price">Narxi kelishiladi</p>
-<button onclick="order('Kiyim')"><a href="https://t.me/yoldoshboyevvo" target="_blank">Buyurtma</a>
+<button onclick="order('Quloqchin')">Buyurtma</button>
 </div>
+
+<div class="product">
+<h3>Chehol</h3>
+<p class="price">Narxi kelishiladi</p>
+<button onclick="order('Chehol')">Buyurtma</button>
+</div>
+
+<div class="product">
+<h3>Zashitnik</h3>
+<p class="price">Narxi kelishiladi</p>
+<button onclick="order('Zashitnik')">Buyurtma</button>
+</div>
+
+<div class="product">
+<h3>Telefon aksessuarlari</h3>
+<p class="price">Narxi kelishiladi</p>
+<button onclick="order('Telefon aksessuarlari')">Buyurtma</button>
+</div>
+
 </div>
 </main>
+
+<footer>
+<p>© 2026 SOTAMIZ.KRS</p>
+<p>Buyurtma uchun Telegram: @yoldoshboyevvo</p>
+</footer>
+
 <script>
-function order(n){alert(n+' uchun buyurtma')}
+function order(product){
+let message='Assalomu alaykum! '+product+' mahsulotiga buyurtma bermoqchiman.';
+let link='https://t.me/yoldoshboyevvo?text='+encodeURIComponent(message);
+window.open(link,'_blank');
+}
+
 function searchProducts(){
 let q=document.getElementById('search').value.toLowerCase();
 document.querySelectorAll('.product').forEach(p=>{
@@ -46,5 +87,6 @@ p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
 });
 }
 </script>
+
 </body>
 </html>
