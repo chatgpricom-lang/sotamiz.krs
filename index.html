@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOTAMIZ.KRS</title>
+<style>
+body{margin:0;background:#111;color:white;font-family:Arial}
+header{text-align:center;padding:25px;background:#080808;border-bottom:2px solid gold}
+h1,h2{color:gold}
+main{padding:20px}
+input{width:90%;padding:14px;border-radius:10px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.product{background:#222;padding:15px;border-radius:12px}
+button{background:gold;border:0;padding:12px;width:100%;border-radius:8px}
+.price{color:gold}
+</style>
+</head>
+<body>
+<header>
+<h1>SOTAMIZ.KRS</h1>
+<p>Eng yaxshi mahsulotlar bir joyda</p>
+</header>
+<main>
+<h2>Mahsulotlar</h2>
+<input id="search" placeholder="Mahsulot qidirish..." oninput="searchProducts()">
+<div class="products" id="products">
+<div class="product">
+<h3>Telefon</h3>
+<p class="price">Narxi kelishiladi</p>
+<button onclick="order('Telefon')">Buyurtma</button>
+</div>
+<div class="product">
+<h3>Kiyim</h3>
+<p class="price">Narxi kelishiladi</p>
+<button onclick="order('Kiyim')">Buyurtma</button>
+</div>
+</div>
+</main>
+<script>
+function order(n){alert(n+' uchun buyurtma')}
+function searchProducts(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.product').forEach(p=>{
+p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
+});
+}
+</script>
+</body>
+</html>
