@@ -15,9 +15,9 @@ input{width:100%;padding:14px;border-radius:10px;border:0}
 .products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
 .product{background:#222;padding:18px;border-radius:12px}
 .product h3{color:white}
-.price{color:gold}
+.product img{width:100%;height:140px;object-fit:contain;border-radius:8px}
+.price{color:gold;font-weight:bold}
 button{background:gold;border:0;padding:13px;width:100%;border-radius:8px;font-weight:bold;font-size:15px}
-button:active{transform:scale(.98)}
 footer{text-align:center;color:#aaa;padding:25px}
 @media(min-width:600px){.products{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -31,41 +31,8 @@ footer{text-align:center;color:#aaa;padding:25px}
 
 <main>
 <h2>Mahsulotlar</h2>
-<input id="search" placeholder="Mahsulot qidirish..." oninput="searchProducts()">
-
-<div class="products">
-
-<div class="product">
-<h3>Zaryadchik</h3>
-<p class="price">Narxi kelishiladi</p>
-<button onclick="order('Zaryadchik')">Buyurtma</button>
-</div>
-
-<div class="product">
-<h3>Quloqchin</h3>
-<p class="price">Narxi kelishiladi</p>
-<button onclick="order('Quloqchin')">Buyurtma</button>
-</div>
-
-<div class="product">
-<h3>Chehol</h3>
-<p class="price">Narxi kelishiladi</p>
-<button onclick="order('Chehol')">Buyurtma</button>
-</div>
-
-<div class="product">
-<h3>Zashitnik</h3>
-<p class="price">Narxi kelishiladi</p>
-<button onclick="order('Zashitnik')">Buyurtma</button>
-</div>
-
-<div class="product">
-<h3>Telefon aksessuarlari</h3>
-<p class="price">Narxi kelishiladi</p>
-<button onclick="order('Telefon aksessuarlari')">Buyurtma</button>
-</div>
-
-</div>
+<input id="search" placeholder="Mahsulot qidirish...">
+<div id="products" class="products">Yuklanmoqda...</div>
 </main>
 
 <footer>
@@ -74,19 +41,87 @@ footer{text-align:center;color:#aaa;padding:25px}
 </footer>
 
 <script>
+const SUPABASE_URL = 'https://yuclrfjwrvtslrhwkrnh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PuI9L5czqACigCyA20rvNA_PdUu3mva';
+
+let allProducts = [];
+
+async function loadProducts(){
+ const box = document.getElementById('products');
+ try {
+  const response = await fetch(
+   SUPABASE_URL + '/rest/v1/products?select=id,name,price,description,image_url&order=id.desc',
+   {headers:{
+    'apikey':SUPABASE_KEY,
+    'Authorization':'Bearer '+SUPABASE_KEY
+   }}
+  );
+
+  if(!response.ok) throw new Error('API xatosi: '+response.status);
+
+  allProducts = await response.json();
+  showProducts(allProducts);
+ } catch(error) {
+  box.textContent = 'Mahsulotlarni yuklashda xatolik. Supabase sozlamalarini tekshiring.';
+  console.error(error);
+ }
+}
+
+function showProducts(products){
+ const box = document.getElementById('products');
+ box.innerHTML = '';
+
+ if(products.length === 0){
+  box.textContent = 'Hozircha mahsulot yo‘q.';
+  return;
+ }
+
+ products.forEach(p=>{
+  const card = document.createElement('div');
+  card.className='product';
+
+  if(p.image_url){
+   const img=document.createElement('img');
+   img.src=p.image_url;
+   img.alt=p.name || 'Mahsulot';
+   card.appendChild(img);
+  }
+
+  const title=document.createElement('h3');
+  title.textContent=p.name || '';
+  card.appendChild(title);
+
+  const price=document.createElement('p');
+  price.className='price';
+  price.textContent=p.price ? Number(p.price).toLocaleString('uz-UZ')+' so‘m' : 'Narxi kelishiladi';
+  card.appendChild(price);
+
+  const desc=document.createElement('p');
+  desc.textContent=p.description || '';
+  card.appendChild(desc);
+
+  const btn=document.createElement('button');
+  btn.textContent='Buyurtma';
+  btn.onclick=()=>order(p.name);
+  card.appendChild(btn);
+
+  box.appendChild(card);
+ });
+}
+
 function order(product){
-let message='Assalomu alaykum! '+product+' mahsulotiga buyurtma bermoqchiman.';
-let link='https://t.me/yoldoshboyevvo?text='+encodeURIComponent(message);
-window.open(link,'_blank');
+ const message='Assalomu alaykum! '+product+' mahsulotiga buyurtma bermoqchiman.';
+ window.open('https://t.me/yoldoshboyevvo?text='+encodeURIComponent(message),'_blank');
 }
 
-function searchProducts(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.product').forEach(p=>{
-p.style.display=p.innerText.toLowerCase().includes(q)?'block':'none';
+document.getElementById('search').addEventListener('input',function(){
+ const q=this.value.toLowerCase();
+ showProducts(allProducts.filter(p=>
+  (p.name || '').toLowerCase().includes(q)
+ ));
 });
-}
-</script>
 
+loadProducts();
+</script>
 </body>
 </html>
