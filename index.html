@@ -123,5 +123,43 @@ document.getElementById('search').addEventListener('input',function(){
 
 loadProducts();
 </script>
-</body>
+<h2>Admin panel</h2>
+
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Parol">
+<button onclick="login()">Kirish</button>
+
+<hr>
+
+<h3>Mahsulot qo‘shish</h3>
+<input id="name" placeholder="Mahsulot nomi">
+<input id="price" type="number" placeholder="Narxi">
+<input id="description" placeholder="Tavsifi">
+<button onclick="addProduct()">Mahsulot qo‘shish</button>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient(
+  "https://yuclrfjwrvtslrhwkrnh.supabase.co",
+  "sb_publishable_PuI9L5czqACigCyA20rvNA_PdUu3mva"
+);
+
+async function login() {
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  });
+  alert(error ? error.message : "Kirish muvaffaqiyatli!");
+}
+
+async function addProduct() {
+  const { error } = await db.from("products").insert([{
+    name: document.getElementById("name").value,
+    price: Number(document.getElementById("price").value),
+    description: document.getElementById("description").value
+  }]);
+
+  alert(error ? error.message : "Mahsulot qo‘shildi!");
+}
+</script></body>
 </html>
