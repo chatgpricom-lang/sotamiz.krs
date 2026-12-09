@@ -1,47 +1,38 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SOTAMIZ.KRS</title>
- .cart-box{
-background:#171719;
-border:1px solid #e7bd61;
-border-radius:15px;
-padding:18px;
-margin:25px 0;
-}
-.cart-item{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-border-bottom:1px solid #444;
-padding:12px 0;
-}
-.cart-item button{
-width:auto;
-padding:8px 13px;
-margin:3px;
-}
-.delivery{
-color:#e7bd61;
-font-weight:bold;
-margin:15px 0;
-}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial;margin:0;background:#f3f4f6;color:#222}
-header{background:#087b45;color:white;text-align:center;padding:22px}
-.container{padding:15px;max-width:700px;margin:auto}
-input,button{padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
-button{background:#087b45;color:white;border:0;border-radius:6px}
-.product{background:white;padding:12px;margin:12px 0;border-radius:8px}
-.product img{width:100%;max-height:250px;object-fit:contain}
-#admin{background:white;padding:15px;border-radius:8px;margin-top:25px}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Arial,sans-serif}
+header{background:#111;padding:24px 15px;text-align:center;border-bottom:1px solid #c9a227}
+h1{color:#d8b443;letter-spacing:3px;margin:0}
+header p{color:#bbb;margin:8px 0 0}
+.container{max-width:1000px;margin:auto;padding:18px}
+h2{color:#d8b443}
+input,textarea,button{font:inherit}
+input,textarea{width:100%;padding:13px;margin:7px 0;background:#191919;border:1px solid #555;border-radius:8px;color:white}
+button{padding:12px 16px;border:0;border-radius:8px;background:#d8b443;color:#111;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#333;color:white}
+button.danger{background:#a52a2a;color:white}
+.search{margin:12px 0 20px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.product{background:#171717;border:1px solid #51431d;border-radius:12px;padding:12px}
+.product img{width:100%;height:190px;object-fit:cover;border-radius:8px;background:#222}
+.product h3{margin:12px 0 5px}
+.price{color:#e3bd4d;font-size:20px;font-weight:bold}
+.muted{color:#aaa;font-size:14px}
+.panel,.cart{background:#151515;border:1px solid #51431d;border-radius:12px;padding:15px;margin:20px 0}
+.hidden{display:none}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #333;padding:9px 0}
+footer{text-align:center;color:#888;padding:25px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>SOTAMIZ.KRS</h1>
 <p>Eng yaxshi mahsulotlar bir joyda</p>
@@ -49,106 +40,265 @@ button{background:#087b45;color:white;border:0;border-radius:6px}
 
 <div class="container">
 <h2>Mahsulotlar</h2>
-<input id="search" placeholder="Mahsulot qidirish" oninput="loadProducts()">
-<div id="products">Yuklanmoqda...</div>
+<input class="search" id="search" placeholder="Mahsulot qidirish..." oninput="renderProducts()">
+<div class="products" id="products">Yuklanmoqda...</div>
 
-<div id="admin">
-<h2>Admin panel</h2>
-<input id="email" type="email" placeholder="Email">
+<div class="cart">
+<h2>🛒 Savat</h2>
+<div id="cartItems">Savat hozircha bo‘sh</div>
+<h3>Jami: <span id="total">0</span> so‘m</h3>
+<input id="customerName" placeholder="Ismingiz">
+<input id="customerPhone" placeholder="Telefon raqamingiz">
+<input id="customerAddress" placeholder="Manzilingiz">
+<p class="muted">Krasnogorsk bo‘yicha yetkazib berish bepul.</p>
+<button onclick="checkout()">Buyurtma berish</button>
+</div>
+
+<div class="panel">
+<h2>Admin kirish</h2>
+<div id="loginBox">
+<input id="email" type="email" placeholder="Admin email">
 <input id="password" type="password" placeholder="Parol">
 <button onclick="login()">Kirish</button>
-
-<div id="productForm" style="display:none">
-<h3>Mahsulot qo‘shish</h3>
-<input id="name" placeholder="Mahsulot nomi">
-<input id="price" type="number" placeholder="Narxi">
-<input id="description" placeholder="Tavsifi">
-<input id="image" type="file" accept="image/*">
-<button onclick="addProduct()">Mahsulot qo‘shish</button>
-<button onclick="logout()">Chiqish</button>
-</div>
-</div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="adminBox" class="hidden">
+<p class="muted">Admin panel</p>
+<button class="secondary" onclick="logout()">Chiqish</button>
+<h3>Mahsulot qo‘shish / tahrirlash</h3>
+<input id="productName" placeholder="Mahsulot nomi">
+<input id="productPrice" type="number" placeholder="Narxi">
+<textarea id="productDescription" placeholder="Mahsulot haqida"></textarea>
+<label>Mahsulot rasmi:</label>
+<input id="productImage" type="file" accept="image/*">
+<button onclick="saveProduct()">Saqlash</button>
+<button class="secondary" onclick="clearForm()">Tozalash</button>
+<p id="adminMessage" class="muted"></p>
+</div>
+</div>
+</div>
+
+<footer>© 2026 SOTAMIZ.KRS</footer>
+
 <script>
-const db = supabase.createClient(
-"https://yuclrfjwrvtslrhwkrnh.supabase.co",
-"sb_publishable_PuI9L5czqACigCyA20rvNA_PdUu3mva"
-);
+const SUPABASE_URL = "https://yuclrfjwrvtslrhwkrnh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PuI9L5czqACigCyA20rvNA_PdUu3mva";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let cart = [];
+let editingId = null;
+
+async function loadProducts(){
+  const {data,error} = await db.from("products").select("*").order("id",{ascending:false});
+  if(error){
+    document.getElementById("products").textContent = "Mahsulotlarni yuklashda xatolik: "+error.message;
+    return;
+  }
+  products = data || [];
+  renderProducts();
+}
+
+function renderProducts(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = products.filter(p =>
+    (p.name || "").toLowerCase().includes(q) ||
+    (p.description || "").toLowerCase().includes(q)
+  );
+  const box = document.getElementById("products");
+  if(!list.length){
+    box.innerHTML = "<p class='muted'>Mahsulot topilmadi.</p>";
+    return;
+  }
+  box.innerHTML = list.map(p => `
+    <div class="product">
+      ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="">` : ""}
+      <h3>${escapeHtml(p.name)}</h3>
+      <p class="price">${Number(p.price).toLocaleString("uz-UZ")} so‘m</p>
+      <p class="muted">${escapeHtml(p.description || "")}</p>
+      <button onclick="addToCart(${Number(p.id)})">Savatga qo‘shish</button>
+      <div class="${document.getElementById("adminBox").classList.contains("hidden") ? "hidden" : ""}">
+        <button class="secondary" onclick="editProduct(${Number(p.id)})">Tahrirlash</button>
+        <button class="danger" onclick="deleteProduct(${Number(p.id)})">O‘chirish</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function addToCart(id){
+  const item = cart.find(x => x.id === id);
+  if(item) item.qty++;
+  else{
+    const p = products.find(x => Number(x.id) === id);
+    if(p) cart.push({...p,qty:1});
+  }
+  renderCart();
+}
+
+function renderCart(){
+  const box = document.getElementById("cartItems");
+  if(!cart.length){
+    box.textContent = "Savat hozircha bo‘sh";
+  }else{
+    box.innerHTML = cart.map(p => `
+      <div class="cart-item">
+        <span>${escapeHtml(p.name)} × ${p.qty}</span>
+        <span>
+          ${(Number(p.price)*p.qty).toLocaleString("uz-UZ")} so‘m
+          <button class="secondary" onclick="changeQty(${p.id},-1)">−</button>
+          <button class="secondary" onclick="changeQty(${p.id},1)">+</button>
+          <button class="danger" onclick="removeCart(${p.id})">×</button>
+        </span>
+      </div>
+    `).join("");
+  }
+  const total = cart.reduce((sum,p)=>sum+Number(p.price)*p.qty,0);
+  document.getElementById("total").textContent = total.toLocaleString("uz-UZ");
+}
+
+function changeQty(id,change){
+  const item = cart.find(x=>x.id===id);
+  if(!item) return;
+  item.qty += change;
+  if(item.qty<=0) cart = cart.filter(x=>x.id!==id);
+  renderCart();
+}
+
+function removeCart(id){
+  cart = cart.filter(x=>x.id!==id);
+  renderCart();
+}
+
+function checkout(){
+  if(!cart.length){alert("Savat bo‘sh!");return;}
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  if(!name || !phone || !address){
+    alert("Ism, telefon va manzilni kiriting.");
+    return;
+  }
+  const total = cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);
+  const delivery = /krasnogorsk|красногорск/i.test(address)
+    ? "Bepul" : "Kelishiladi";
+  let message = "YANGI BUYURTMA - SOTAMIZ.KRS%0A";
+  message += "Ism: "+encodeURIComponent(name)+"%0A";
+  message += "Telefon: "+encodeURIComponent(phone)+"%0A";
+  message += "Manzil: "+encodeURIComponent(address)+"%0A";
+  message += "Yetkazib berish: "+encodeURIComponent(delivery)+"%0A%0A";
+  cart.forEach(p=>{
+    message += encodeURIComponent(p.name+" x "+p.qty+" = "+(Number(p.price)*p.qty)+" so‘m")+"%0A";
+  });
+  message += "%0AJami: "+encodeURIComponent(total.toLocaleString("uz-UZ")+" so‘m");
+  window.open("https://t.me/share/url?url="+encodeURIComponent("https://chatgpricom-lang.github.io/sotamiz.krs/")+"&text="+message,"_blank");
+}
 
 async function login(){
- const {error}=await db.auth.signInWithPassword({
-  email:document.getElementById("email").value,
-  password:document.getElementById("password").value
- });
- if(error){alert(error.message);return;}
- document.getElementById("productForm").style.display="block";
- alert("Kirish muvaffaqiyatli!");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const {error} = await db.auth.signInWithPassword({email,password});
+  if(error){alert("Kirish xatosi: "+error.message);return;}
+  showAdmin(true);
 }
 
 async function logout(){
- await db.auth.signOut();
- document.getElementById("productForm").style.display="none";
+  await db.auth.signOut();
+  showAdmin(false);
 }
 
-async function addProduct(){
- const file=document.getElementById("image").files[0];
- let imageUrl="";
-
- if(file){
-  const fileName=Date.now()+"_"+file.name;
-  const {error:uploadError}=await db.storage.from("products").upload(fileName,file);
-  if(uploadError){alert(uploadError.message);return;}
-  imageUrl=db.storage.from("products").getPublicUrl(fileName).data.publicUrl;
- }
-
- const {error}=await db.from("products").insert([{
-  name:document.getElementById("name").value,
-  price:Number(document.getElementById("price").value),
-  description:document.getElementById("description").value,
-  image_url:imageUrl
- }]);
-
- if(error){alert(error.message);return;}
- alert("Mahsulot qo‘shildi!");
- document.getElementById("name").value="";
- document.getElementById("price").value="";
- document.getElementById("description").value="";
- document.getElementById("image").value="";
- loadProducts();
+function showAdmin(active){
+  document.getElementById("loginBox").classList.toggle("hidden",active);
+  document.getElementById("adminBox").classList.toggle("hidden",!active);
+  renderProducts();
 }
 
-async function loadProducts(){
- const {data,error}=await db.from("products").select("*").order("id",{ascending:false});
- const area=document.getElementById("products");
- if(error){area.innerText=error.message;return;}
+async function saveProduct(){
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const description = document.getElementById("productDescription").value.trim();
+  const file = document.getElementById("productImage").files[0];
+  const msg = document.getElementById("adminMessage");
 
- const q=document.getElementById("search").value.toLowerCase();
- const filtered=data.filter(p=>p.name.toLowerCase().includes(q));
+  if(!name || !price || price<0){
+    alert("Mahsulot nomi va narxini kiriting.");
+    return;
+  }
 
- area.innerHTML="";
- if(filtered.length===0){area.innerText="Hozircha mahsulot yo‘q";return;}
+  msg.textContent = "Saqlanmoqda...";
+  let image_url = editingId
+    ? products.find(p=>Number(p.id)===editingId)?.image_url || null
+    : null;
 
- filtered.forEach(p=>{
-  area.innerHTML+=`
-  <div class="product">
-   ${p.image_url?`<img src="${p.image_url}">`:""}
-   <h3>${p.name}</h3>
-   <b>${p.price} so‘m</b>
-   <p>${p.description||""}</p>
-   <a href="https://t.me/yoldoshboyevvo">Buyurtma berish</a>
-  </div>`;
- });
+  if(file){
+    const ext = file.name.split(".").pop().toLowerCase();
+    const path = Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+    const {error:uploadError} = await db.storage.from("products").upload(path,file);
+    if(uploadError){
+      msg.textContent = "Rasm yuklash xatosi: "+uploadError.message;
+      return;
+    }
+    const {data} = db.storage.from("products").getPublicUrl(path);
+    image_url = data.publicUrl;
+  }
+
+  const record = {name,price,description,image_url};
+  let result;
+  if(editingId){
+    result = await db.from("products").update(record).eq("id",editingId);
+  }else{
+    result = await db.from("products").insert(record);
+  }
+
+  if(result.error){
+    msg.textContent = "Xatolik: "+result.error.message;
+    return;
+  }
+
+  msg.textContent = "Mahsulot saqlandi!";
+  clearForm();
+  await loadProducts();
 }
 
+function editProduct(id){
+  const p = products.find(x=>Number(x.id)===id);
+  if(!p) return;
+  editingId = id;
+  document.getElementById("productName").value = p.name || "";
+  document.getElementById("productPrice").value = p.price || "";
+  document.getElementById("productDescription").value = p.description || "";
+  document.getElementById("adminMessage").textContent = "Tahrirlash: "+p.name;
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+
+async function deleteProduct(id){
+  if(!confirm("Mahsulotni o‘chirasizmi?")) return;
+  const {error} = await db.from("products").delete().eq("id",id);
+  if(error){alert("O‘chirish xatosi: "+error.message);return;}
+  await loadProducts();
+}
+
+function clearForm(){
+  editingId = null;
+  document.getElementById("productName").value = "";
+  document.getElementById("productPrice").value = "";
+  document.getElementById("productDescription").value = "";
+  document.getElementById("productImage").value = "";
+}
+
+async function checkSession(){
+  const {data} = await db.auth.getSession();
+  showAdmin(!!data.session);
+}
+
+checkSession();
 loadProducts();
-
-db.auth.getSession().then(({data})=>{
- if(data.session){
-  document.getElementById("productForm").style.display="block";
- }
-});
+renderCart();
 </script>
 </body>
-</html>  
+</html>
