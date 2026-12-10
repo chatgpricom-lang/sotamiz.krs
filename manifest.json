@@ -1,11 +1,14 @@
+
 {
-  "id": "/",
+  "id": "/sotamiz.krs/",
   "name": "SOTAMIZ.KRS",
   "short_name": "SOTAMIZ",
-  "description": "SOTAMIZ.KRS - Krasnogorskdagi onlayn savdo do‘koni. Sifatli mahsulotlar va bepul yetkazib berish.",
+  "description": "SOTAMIZ.KRS - Krasnogorskdagi onlayn savdo do'koni. Sifatli mahsulotlar va bepul yetkazib berish.",
   "start_url": "/sotamiz.krs/",
   "scope": "/sotamiz.krs/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#FFFFFF",
   "theme_color": "#6C3CE9"
 }
+
