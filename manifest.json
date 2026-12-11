@@ -1,3 +1,4 @@
+
 {
   "id": "/sotamiz.krs/",
   "name": "SOTAMIZ.KRS",
@@ -8,5 +9,19 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#6C3CE9"
+  "theme_color": "#6C3CE9",
+  "dir": "auto",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "sotamiz-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "sotamiz-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
