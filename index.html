@@ -91,3 +91,102 @@ async function loadPromos(){if(!db){el('promoList').textContent='Aksiyalarni ko�
 async function login(){if(!db){alert('Supabase ulanmagan.');return}const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});if(error){alert(error.message);return}isAdmin=true;el('loginBox').hidden=true;el('adminBox').hidden=false;renderProducts()}
 async function logout(){if(db)await db.auth.signOut();isAdmin=false;el('loginBox').hidden=false;el('adminBox').hidden=true;renderProducts()}
 async function saveProduct(){if(!db){alert('Supabase ulanmagan.');return}const name=el('pName').value.trim(),price=Number(el('pPrice').value),cat=el('pCategory').value,description=el('pDescription').value,file=el('pImage').files[0];if(!name||!price){alert('Mahsulot nomi va narxini kiriting.');return}let image_url=null;if(file){const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('products').upload(path,file,{upsert:true});if(up.error){alert('Rasm yuklanmadi: '+up.error.message);return}image_url=db.storage.from('products').getPublicUrl(path).data.publicUrl}const row={name,price,category:cat,description};if(image_url)row.image_url=image_url;const {error}=await db.from('products').insert(row);if(error){alert(error.message);return}el('adminMessage').textContent='Mahsulot qo‘shildi.';el('pName').value='';el('pPrice').value='';await loadProducts
+();}
+
+async function loadProducts(){
+  if(!db){products=[];renderProducts();renderCart();return;}
+  status('Do‘kon Supabase bilan ulanmoqda...');
+  const {data,error}=await db.from('products').select('*').order('id',{ascending:false});
+  if(error){
+    status('Mahsulotlarni yuklashda xato: '+error.message);
+    products=[];
+  }else{
+    products=data||[];
+    status('Do‘kon ishga tayyor!');
+  }
+  renderProducts();
+  renderCart();
+  renderFavorites();
+}
+
+async function editProduct(id){
+  const p=products.find(x=>Number(x.id)===Number(id));
+  if(!p)return;
+  const name=prompt('Mahsulot nomi:',p.name);
+  if(name===null)return;
+  const price=prompt('Narxi:',p.price);
+  if(price===null)return;
+  const {error}=await db.from('products').update({
+    name:name.trim(),price:Number(price)
+  }).eq('id',id);
+  if(error){alert(error.message);return;}
+  await loadProducts();
+  alert('Mahsulot yangilandi.');
+}
+
+async function deleteProduct(id){
+  if(!confirm('Mahsulotni o‘chirasizmi?'))return;
+  const {error}=await db.from('products').delete().eq('id',id);
+  if(error){alert(error.message);return;}
+  await loadProducts();
+  alert('Mahsulot o‘chirildi.');
+}
+
+function openOperator(){
+  alert('Operator bilan bog‘lanish uchun Telegram manzili hali ulanmagan.');
+}
+
+async function startStore(){
+  try{
+    status('Supabase ulanmoqda...');
+    if(!window.supabase){
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        s.onload=resolve;
+        s.onerror=()=>reject(new Error('Supabase kutubxonasi yuklanmadi'));
+        document.head.appendChild(s);
+      });
+    }
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    await loadProducts();
+    await loadPromos();
+    const {data}=await db.auth.getSession();
+    if(data?.session){
+      isAdmin=true;
+      el('loginBox').hidden=true;
+      el('adminBox').hidden=false;
+      renderProducts();
+    }
+  }catch(e){
+    status('Ulanishda xato: '+e.message);
+    renderProducts();
+    renderCart();
+    renderFavorites();
+    loadPromos();
+  }
+}
+
+window.scrollToId=scrollToId;
+window.goTo=goTo;
+window.goHome=goHome;
+window.openAccount=openAccount;
+window.openOperator=openOperator;
+window.setCategory=setCategory;
+window.renderProducts=renderProducts;
+window.toggleFav=toggleFav;
+window.addCart=addCart;
+window.changeQty=changeQty;
+window.checkout=checkout;
+window.trackOrder=trackOrder;
+window.login=login;
+window.logout=logout;
+window.saveProduct=saveProduct;
+window.editProduct=editProduct;
+window.deleteProduct=deleteProduct;
+
+renderProducts();
+renderCart();
+renderFavorites();
+startStore();
+ 
